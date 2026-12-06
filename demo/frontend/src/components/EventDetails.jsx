@@ -9,7 +9,7 @@ import personsIcon from '../assets/icons/persons-icon.svg'
 import descriptionIcon from '../assets/icons/openlist-icon.svg'
 import './EventDetails.css'
 
-function EventDetails({ event, favorite, joined, onBack, onFavorite, onJoin }) {
+function EventDetails({ event, joined, onJoin }) {
   const headingRef = useRef(null)
   const members = event.members + (joined ? 1 : 0)
   const isFull = event.capacity && members >= event.capacity
@@ -24,8 +24,6 @@ function EventDetails({ event, favorite, joined, onBack, onFavorite, onJoin }) {
 
   return (
     <section className='event-details' aria-label='Подробности мероприятия'>
-      <button className='event-details__back' type='button' onClick={onBack}>← К мероприятиям</button>
-
       <div className='event-details__intro'>
         <div className='event-details__organizer'>
           <img className='event-details__avatar' src={event.avatar || defaultAvatar} alt={`Аватар ${event.author}`} />
@@ -46,13 +44,6 @@ function EventDetails({ event, favorite, joined, onBack, onFavorite, onJoin }) {
             </h1>
             <p className='event-details__title'>{event.title || event.text}</p>
           </div>
-          <button className={`event-details__favorite${favorite ? ' event-details__favorite--active' : ''}`}
-            type='button' aria-label={favorite ? 'Убрать из избранного' : 'Добавить в избранное'}
-            aria-pressed={favorite} onClick={onFavorite}>
-            <svg viewBox='0 0 32 32' aria-hidden='true'>
-              <path d='M16 28 4 16C-5 6 9-2 16 7 23-2 37 6 28 16Z' />
-            </svg>
-          </button>
         </div>
       </div>
 
@@ -78,7 +69,7 @@ function EventDetails({ event, favorite, joined, onBack, onFavorite, onJoin }) {
         </button>
       </div>
       <p className='event-details__notice' role='status'>
-        {joined ? 'Вы присоединились. ' : ''}Демонстрационный режим: участие и избранное сохраняются до обновления страницы.
+        {joined ? 'Вы присоединились. ' : ''}Демонстрационный режим: участие сохраняется до обновления страницы.
       </p>
     </section>
   )

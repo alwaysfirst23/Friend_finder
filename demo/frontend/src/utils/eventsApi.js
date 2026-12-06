@@ -3,7 +3,7 @@ const formatDate = (isoString) => {
   return new Date(isoString).toLocaleDateString('ru-RU')
 }
 
-export async function fetchEvents({ categoryId, typeCode, dateFrom, dateTo, search, page = 0, size = 20 } = {}) {
+export async function fetchEvents({ categoryId, typeCode, dateFrom, dateTo, search, page = 0, size = 20, signal } = {}) {
   const params = new URLSearchParams({ page, size })
   if (categoryId) params.set('categoryId', categoryId)
   if (typeCode) params.set('typeCode', typeCode)
@@ -11,7 +11,7 @@ export async function fetchEvents({ categoryId, typeCode, dateFrom, dateTo, sear
   if (dateTo) params.set('dateTo', dateTo)
   if (search) params.set('search', search)
 
-  const response = await fetch(`/api/events?${params.toString()}`)
+  const response = await fetch(`/api/events?${params.toString()}`, { signal })
   if (!response.ok) {
     throw new Error(`Ошибка загрузки мероприятий: ${response.status}`)
   }
@@ -21,6 +21,7 @@ export async function fetchEvents({ categoryId, typeCode, dateFrom, dateTo, sear
     items: (data.content || []).map((e) => ({
       id: e.id,
       topic: e.categoryName,
+      startsAt: e.startsAt,
       date: formatDate(e.startsAt),
       members: e.membersCount,
       author: e.authorNickname,
@@ -61,8 +62,8 @@ export async function fetchEventDetails(id, { signal } = {}) {
   }
 }
 
-export async function fetchCategories() {
-  const response = await fetch('/api/events/categories')
+export async function fetchCategories({ signal } = {}) {
+  const response = await fetch('/api/events/categories', { signal })
   if (!response.ok) {
     throw new Error(`Ошибка загрузки категорий: ${response.status}`)
   }
