@@ -1,3 +1,5 @@
+export const CURRENT_USER_ID = 2
+
 const formatDate = (isoString) => {
   if (!isoString) return ''
   return new Date(isoString).toLocaleDateString('ru-RU')
@@ -34,8 +36,12 @@ export async function fetchEvents({ categoryId, typeCode, dateFrom, dateTo, sear
   }
 }
 
-export async function fetchEventDetails(id, { signal } = {}) {
-  const response = await fetch(`/api/events/${encodeURIComponent(id)}`, { signal })
+export async function fetchEventDetails(id, { userId = CURRENT_USER_ID, signal } = {}) {
+  const params = new URLSearchParams()
+  if (userId != null) params.set('userId', userId)
+  const query = params.toString() ? `?${params.toString()}` : ''
+
+  const response = await fetch(`/api/events/${encodeURIComponent(id)}${query}`, { signal })
   if (!response.ok) {
     throw new Error(response.status === 404
       ? 'Мероприятие не найдено'
@@ -47,6 +53,7 @@ export async function fetchEventDetails(id, { signal } = {}) {
     id: event.id,
     topic: event.categoryName,
     author: event.authorNickname,
+    authorContact: event.authorContact,
     title: event.title,
     text: event.description || event.title,
     description: event.description,
@@ -58,7 +65,40 @@ export async function fetchEventDetails(id, { signal } = {}) {
     members: event.membersCount,
     capacity: event.maxParticipants,
     typeCode: event.typeCode,
+    isFavorite: Boolean(event.isFavorite),
+    participants: event.participants || [],
   }
+}
+
+export async function toggleFavorite(eventId, userId = CURRENT_USER_ID) {
+  const response = await fetch(
+    `/api/events/${encodeURIComponent(eventId)}/favorite?userId=${encodeURIComponent(userId)}`,
+    { method: 'POST' },
+  )
+  if (!response.ok) {
+    throw new Error(`Не удалось обновить избранное: ${response.status}`)
+  }
+  const data = await response.json()
+  return Boolean(data.isFavorite)
+}
+
+export async function applyToEvent(eventId, { userId = CURRENT_USER_ID, message = 'Хочу присоединиться!', contact = '@sl382' } = {}) {
+  const response = await fetch('/api/apply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ eventId, userId, message, contact }),
+  })
+  if (!response.ok) {
+    let errorMessage = `Не удалось отправить заявку: ${response.status}`
+    try {
+      const errBody = await response.json()
+      if (errBody?.message) errorMessage = errBody.message
+    } catch {
+      // ignore non-JSON body
+    }
+    throw new Error(errorMessage)
+  }
+  return response.json()
 }
 
 export async function fetchCategories() {
