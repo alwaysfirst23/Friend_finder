@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './FeedControls.css'
 import filterIcon from '../assets/icons/filter-icon.svg'
-import plusIcon from '../assets/icons/plus-icon.svg'
+import { SectionTabs, CreateEventButton } from './SharedControls'
 
 const tabs = [
     { id: 'companies', label: 'Компании' },
@@ -14,19 +14,7 @@ function FeedControls() {
 
     return (
         <div className='feed-controls'>
-            <div className='feed-tabs'>
-                {tabs.map((tab) => (
-                    <button
-                        key={tab.id}
-                        type='button'
-                        className={tab.id === activeTab ? 'feed-tab active' : 'feed-tab'}
-                        aria-pressed={tab.id === activeTab}
-                        onClick={() => setActiveTab(tab.id)}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
-            </div>
+            <SectionTabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
 
             <button
                 type='button'
@@ -36,13 +24,7 @@ function FeedControls() {
                 <img src={filterIcon} alt='' />
             </button>
 
-            <button
-                type='button'
-                className='round-button round-button--dark'
-                aria-label='Создать событие'
-            >
-                <img src={plusIcon} alt='' />
-            </button>
+            <CreateEventButton />
         </div>
     )
 }

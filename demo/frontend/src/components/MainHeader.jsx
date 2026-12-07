@@ -1,13 +1,15 @@
 import './MainHeader.css'
-import Avatar from '../assets/images/avatar9.svg'
+import Avatar from '../assets/images/avatar5.svg'
 import locationIcon from '../assets/icons/location-icon-black.svg'
 import searchIcon from '../assets/icons/loupe-icon-black.svg'
 import logo from '../assets/logo/logo.svg'
 
-function MainHeader() {
+function MainHeader({ onProfile }) {
     return(
         <header className='main-header'>
-            <img className='main-avatar' src={Avatar} alt='Аватар пользователя' />
+            <button className='main-avatar' type='button' onClick={onProfile} aria-label='Открыть профиль'>
+                <img src={Avatar} alt='' />
+            </button>
 
             <div className='header-center'>
                 <div className='search'>

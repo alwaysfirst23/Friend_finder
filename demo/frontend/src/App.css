@@ -47,3 +47,9 @@
   padding: 16px 36px 24px;
   overflow-y: auto;
 }
+@media (max-width: 700px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; border: 0; border-bottom: 2px solid #ededed; }
+  .sidebar__mountains { display: none; }
+  .content { min-height: 0; }
+}
