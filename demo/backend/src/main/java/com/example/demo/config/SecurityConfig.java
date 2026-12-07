@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Безопасность: stateless JWT (OAuth2 Resource Server).
- * Аутентификация — заголовок Authorization: Bearer &lt;token&gt;.
+ * Аутентификация — заголовок Authorization: Bearer <token>.
  */
 @Configuration
 @EnableWebSecurity
@@ -35,6 +35,9 @@ public class SecurityConfig {
                         // публичные: регистрация, вход, лента, карточка, категории/типы
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events/**").permitAll()
+                        // редактирование и удаление событий — только по токену
+                        .requestMatchers(HttpMethod.PUT, "/events/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/events/**").authenticated()
                         // свой профиль — только по токену (раньше — небезопасный X-User-Id)
                         .requestMatchers("/users/me").authenticated()
                         // остальное пока открыто: подключается по мере перевода эндпоинтов на JWT

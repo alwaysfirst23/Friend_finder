@@ -1,37 +1,38 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.ApplicationDto;
 import com.example.demo.dto.CategoryDto;
+import com.example.demo.dto.CreateApplicationRequest;
 import com.example.demo.dto.CreateEventRequest;
+import com.example.demo.dto.EventDetailsDto;
 import com.example.demo.dto.EventFeedItemDto;
 import com.example.demo.dto.EventTypeDto;
+import com.example.demo.dto.ParticipantDto;
+import com.example.demo.dto.UpdateEventRequest;
+import com.example.demo.entity.Application;
 import com.example.demo.entity.Category;
 import com.example.demo.entity.Event;
 import com.example.demo.entity.EventType;
-import com.example.demo.entity.enums.GenderRestriction;
 import com.example.demo.entity.User;
+import com.example.demo.entity.enums.ApplicationStatus;
+import com.example.demo.entity.enums.GenderRestriction;
 import com.example.demo.mapper.EventMapper;
+import com.example.demo.repository.ApplicationRepository;
 import com.example.demo.repository.CategoryRepository;
+import com.example.demo.repository.EventParticipantRepository;
 import com.example.demo.repository.EventRepository;
 import com.example.demo.repository.EventTypeRepository;
 import com.example.demo.repository.UserRepository;
-import com.example.demo.dto.ApplicationDto;
-import com.example.demo.dto.CreateApplicationRequest;
-import com.example.demo.dto.EventDetailsDto;
-import com.example.demo.dto.ParticipantDto;
-import com.example.demo.entity.Application;
-import com.example.demo.entity.enums.ApplicationStatus;
-import com.example.demo.repository.ApplicationRepository;
-import com.example.demo.repository.EventParticipantRepository;
 import jakarta.persistence.criteria.JoinType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 
 import java.time.OffsetDateTime;
 import java.util.Collections;
@@ -141,6 +142,86 @@ public class EventService {
         Event saved = eventRepository.save(event);
         return eventMapper.toFeedItemDto(saved, 0L);
     }
+
+    @Transactional
+    public EventFeedItemDto updateEvent(Long id, UpdateEventRequest request, Jwt jwt) {
+        AuthUser currentUser = extractUser(jwt);
+
+        Event event = eventRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Мероприятие не найдено"));
+
+        checkCanModify(event, currentUser);
+
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Категория не найдена"));
+        EventType type = eventTypeRepository.findByCode(request.typeCode())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Тип мероприятия не найден"));
+
+        GenderRestriction genderRestriction = parseGenderRestriction(request.genderRestriction());
+
+        event.setCategory(category);
+        event.setType(type);
+        event.setTitle(request.title().trim());
+        event.setDescription(request.description().trim());
+        event.setStartsAt(request.startsAt());
+        event.setAddress(request.address().trim());
+        event.setMinAge(request.minAge());
+        event.setMaxParticipants(request.maxParticipants());
+        event.setGenderRestriction(genderRestriction);
+
+        Event saved = eventRepository.save(event);
+        Map<Long, Long> counts = loadParticipantsCounts(List.of(saved));
+        return eventMapper.toFeedItemDto(saved, counts.getOrDefault(saved.getId(), 0L));
+    }
+
+    @Transactional
+    public void deleteEvent(Long id, Jwt jwt) {
+        AuthUser currentUser = extractUser(jwt);
+
+        Event event = eventRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Мероприятие не найдено"));
+
+        checkCanModify(event, currentUser);
+
+        eventRepository.delete(event);
+    }
+
+    private AuthUser extractUser(Jwt jwt) {
+        if (jwt == null || jwt.getSubject() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Требуется авторизация");
+        }
+        Long userId;
+        try {
+            userId = Long.parseLong(jwt.getSubject());
+        } catch (NumberFormatException e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Некорректный токен");
+        }
+        String role = jwt.getClaimAsString("role");
+        boolean isAdmin = role != null &&
+                (role.equalsIgnoreCase("ADMIN") || role.equalsIgnoreCase("ROLE_ADMIN"));
+        return new AuthUser(userId, isAdmin);
+    }
+
+    private void checkCanModify(Event event, AuthUser currentUser) {
+        Long authorId = event.getAuthor() != null ? event.getAuthor().getId() : null;
+        boolean isAuthor = authorId != null && authorId.equals(currentUser.userId());
+        if (!isAuthor && !currentUser.isAdmin()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Мероприятие не найдено");
+        }
+    }
+
+    private GenderRestriction parseGenderRestriction(String value) {
+        if (value == null || value.isBlank()) {
+            return GenderRestriction.any;
+        }
+        try {
+            return GenderRestriction.valueOf(value.trim());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Некорректное ограничение по полу");
+        }
+    }
+
+    private record AuthUser(Long userId, boolean isAdmin) {}
 
     @Transactional(readOnly = true)
     public List<CategoryDto> getCategories() {
