@@ -3,6 +3,7 @@ import MainHeader from './components/MainHeader'
 import EventCard from './components/EventCard'
 import FeedControls from './components/FeedControls'
 import Menu from './components/Menu'
+import Profile from './components/Profile'
 import mountains from './assets/images/mount.svg'
 import EventDetails from './components/EventDetails'
 import { applyToEvent, fetchEventDetails } from './utils/eventsApi'
@@ -12,6 +13,8 @@ import './App.css'
 const defaultFilters = { period: '', categoryIds: [] }
 
 function App() {
+  const [page, setPage] = useState('home')
+  const isProfile = page === 'profile'
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -86,6 +89,11 @@ function App() {
     }
   }
 
+  function navigate(nextPage) {
+    if (selectedId !== null) closeEvent()
+    setPage(nextPage)
+  }
+
   function closeEvent() {
     const id = selectedId
     detailsRequest.current?.abort()
@@ -98,28 +106,32 @@ function App() {
 
   return (
     <div className="app">
-      <MainHeader />
+      <MainHeader onProfile={() => navigate('profile')} />
 
       <div className="layout">
         <aside className="sidebar">
-          <Menu />
+          <Menu activeId={page} onSelect={navigate} />
           <img className="sidebar__mountains" src={mountains} alt="Вместе интереснее" />
         </aside>
 
         <main className="content">
-          <FeedControls filters={filters} onApplyFilters={applyFilters} />
-          <div className="events-list">
-            {loading && <p>Загрузка мероприятий...</p>}
-            {error && <p>Не удалось загрузить ленту: {error}</p>}
-            {!loading && !error && events.length === 0 && (
-              <p>{filters.period || filters.categoryIds.length
-                ? 'По выбранным фильтрам событий нет'
-                : 'Пока нет ни одного мероприятия'}</p>
-            )}
-            {events.map((event) => (
-              <EventCard key={event.id} {...event} onOpen={() => openEvent(event.id)} />
-            ))}
-          </div>
+          {isProfile ? <Profile /> : (
+            <>
+              <FeedControls filters={filters} onApplyFilters={applyFilters} />
+              <div className="events-list">
+                {loading && <p>Загрузка мероприятий...</p>}
+                {error && <p>Не удалось загрузить ленту: {error}</p>}
+                {!loading && !error && events.length === 0 && (
+                  <p>{filters.period || filters.categoryIds.length
+                    ? 'По выбранным фильтрам событий нет'
+                    : 'Пока нет ни одного мероприятия'}</p>
+                )}
+                {events.map((event) => (
+                  <EventCard key={event.id} {...event} onOpen={() => openEvent(event.id)} />
+                ))}
+              </div>
+            </>
+          )}
         </main>
       </div>
       {selectedId !== null && (

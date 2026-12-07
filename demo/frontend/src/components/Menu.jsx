@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import './Menu.css'
 import homeIcon from '../assets/icons/home-icon-green.svg'
 import homeIconActive from '../assets/icons/home-icon-white.svg'
@@ -20,10 +19,7 @@ const menuItems = [
     { id: 'settings', label: 'Настройки', icon: settingsIcon, iconActive: settingsIconActive },
 ]
 
-function Menu() {
-    // id выбранного пункта; при клике он меняется, и меню перерисовывается
-    const [activeId, setActiveId] = useState('home')
-
+function Menu({ activeId, onSelect }) {
     return (
         <nav className='navigation'>
             {menuItems.map((item) => {
@@ -34,7 +30,8 @@ function Menu() {
                         key={item.id}
                         type='button'
                         className={isActive ? 'navigation__item active' : 'navigation__item'}
-                        onClick={() => setActiveId(item.id)}
+                        aria-current={isActive ? 'page' : undefined}
+                        onClick={() => onSelect(item.id)}
                     >
                         <span className='navigation__icon'>
                             <img src={isActive ? item.iconActive : item.icon} alt='' />

@@ -15,6 +15,10 @@
 .main-avatar {
     width: clamp(52px, 7vw, 72px);
     aspect-ratio: 1;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
     flex-shrink: 0;
     border-radius: 50%;
 }
@@ -80,6 +84,7 @@
     flex-shrink: 0;
 }
 
+.main-avatar img,
 .logo img {
     display: block;
     width: 100%;
