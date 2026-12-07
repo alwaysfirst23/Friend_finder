@@ -4,15 +4,20 @@ import EventCard from './components/EventCard'
 import FeedControls from './components/FeedControls'
 import Menu from './components/Menu'
 import Profile from './components/Profile'
+import AuthScreen from './components/AuthScreen'
 import mountains from './assets/images/mount.svg'
 import EventDetails from './components/EventDetails'
 import { applyToEvent, fetchEventDetails } from './utils/eventsApi'
 import { fetchFilteredEvents } from './utils/eventFilters'
+import { getUser } from './utils/auth'
+import { logout } from './utils/authApi'
 import './App.css'
 
 const defaultFilters = { period: '', categoryIds: [] }
 
 function App() {
+  // авторизация: без валидного токена показываем экран входа
+  const [user, setUser] = useState(() => getUser())
   const [page, setPage] = useState('home')
   const isProfile = page === 'profile'
   const [events, setEvents] = useState([])
@@ -21,6 +26,7 @@ function App() {
   const [filters, setFilters] = useState(defaultFilters)
 
   useEffect(() => {
+    if (!user) return
     const controller = new AbortController()
     fetchFilteredEvents(filters, { signal: controller.signal })
       .then((items) => {
@@ -33,7 +39,7 @@ function App() {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [filters])
+  }, [filters, user])
 
   function applyFilters(nextFilters) {
     setEvents([])
@@ -94,6 +100,16 @@ function App() {
     setPage(nextPage)
   }
 
+  function handleLogout() {
+    logout()
+    setUser(null)
+    setPage('home')
+    setEvents([])
+    setError(null)
+    setLoading(true)
+    setFilters(defaultFilters)
+  }
+
   function closeEvent() {
     const id = selectedId
     detailsRequest.current?.abort()
@@ -102,6 +118,10 @@ function App() {
     setDetailsLoading(false)
     setDetailsError(null)
     requestAnimationFrame(() => document.getElementById(`event-${id}`)?.focus())
+  }
+
+  if (!user) {
+    return <AuthScreen onAuth={setUser} />
   }
 
   return (
@@ -115,7 +135,7 @@ function App() {
         </aside>
 
         <main className="content">
-          {isProfile ? <Profile /> : (
+          {isProfile ? <Profile user={user} onLogout={handleLogout} /> : (
             <>
               <FeedControls filters={filters} onApplyFilters={applyFilters} />
               <div className="events-list">

@@ -47,4 +47,12 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
     @org.springframework.data.jpa.repository.Modifying
     @Query(value = "DELETE FROM event_favorites WHERE user_id = :userId AND event_id = :eventId", nativeQuery = true)
     void removeFavorite(@Param("userId") Long userId, @Param("eventId") Long eventId);
+
+    /**
+     * Выставляет app.user_id для триггеров БД (см. app_current_user_id()).
+     * true = «только до конца транзакции», чтобы значение не «прилипло» к соединению из пула.
+     * Нужно перед DELETE: триггер trg_events_before_delete иначе блокирует удаление для всех.
+     */
+    @Query(value = "SELECT set_config('app.user_id', :userId, true)", nativeQuery = true)
+    String setCurrentUser(@Param("userId") String userId);
 }
