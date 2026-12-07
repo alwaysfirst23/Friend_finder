@@ -19,21 +19,10 @@ function getDateRange(period) {
 
 export async function fetchFilteredEvents({ period, categoryIds }, { signal } = {}) {
   const dates = getDateRange(period)
-  if (categoryIds.length === 0 && !period) {
-    const { items } = await fetchEvents({ signal })
-    return items
-  }
+  const { items } = await fetchEvents({ categoryIds, ...dates, signal })
+  if (!period) return items
 
-  // The feed accepts one category per request. Merge the first page from each selected tag.
-  const size = 20
-  const categories = categoryIds.length ? categoryIds : [undefined]
-  const pages = await Promise.all(categories.map((categoryId) => (
-    fetchEvents({ categoryId, ...dates, size, signal })
-  )))
-  const items = pages.flatMap((page) => page.items)
   // The API includes the upper bound. Exclude events at midnight of the following day.
   const end = Date.parse(dates.dateTo)
-  return (period ? items.filter((event) => Date.parse(event.startsAt) < end) : items)
-    .sort((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
-    .slice(0, size)
+  return items.filter((event) => Date.parse(event.startsAt) < end)
 }

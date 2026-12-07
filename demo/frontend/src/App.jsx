@@ -5,7 +5,7 @@ import FeedControls from './components/FeedControls'
 import Menu from './components/Menu'
 import mountains from './assets/images/mount.svg'
 import EventDetails from './components/EventDetails'
-import { fetchEventDetails } from './utils/eventsApi'
+import { applyToEvent, fetchEventDetails } from './utils/eventsApi'
 import { fetchFilteredEvents } from './utils/eventFilters'
 import './App.css'
 
@@ -45,7 +45,8 @@ function App() {
   const [detailsError, setDetailsError] = useState(null)
   const detailsRequest = useRef(null)
   const dialogRef = useRef(null)
-  const [pendingEvents, setPendingEvents] = useState([])
+  const [joinActions, setJoinActions] = useState({})
+  const joinAction = joinActions[selectedId]
 
   useEffect(() => () => detailsRequest.current?.abort(), [])
 
@@ -75,8 +76,14 @@ function App() {
     }
   }
 
-  function applyToEvent(id) {
-    setPendingEvents((items) => items.includes(id) ? items : [...items, id])
+  async function handleJoin(id) {
+    setJoinActions((actions) => ({ ...actions, [id]: { busy: true } }))
+    try {
+      const application = await applyToEvent(id)
+      setJoinActions((actions) => ({ ...actions, [id]: { status: application.status } }))
+    } catch (err) {
+      setJoinActions((actions) => ({ ...actions, [id]: { error: err.message } }))
+    }
   }
 
   function closeEvent() {
@@ -137,8 +144,10 @@ function App() {
               <EventDetails
                 key={selectedEvent.id}
                 event={selectedEvent}
-                pending={pendingEvents.includes(selectedEvent.id)}
-                onJoin={() => applyToEvent(selectedEvent.id)}
+                applicationStatus={selectedEvent.applicationStatus ?? joinAction?.status}
+                busy={joinAction?.busy}
+                error={joinAction?.error}
+                onJoin={() => handleJoin(selectedEvent.id)}
               />
             )}
           </div>

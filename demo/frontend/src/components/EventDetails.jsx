@@ -9,12 +9,20 @@ import personsIcon from '../assets/icons/persons-icon.svg'
 import descriptionIcon from '../assets/icons/openlist-icon.svg'
 import './EventDetails.css'
 
-function EventDetails({ event, pending, onJoin }) {
+const applicationLabels = {
+  pending: 'На рассмотрении',
+  approved: 'Вы участвуете',
+  rejected: 'Отклик отклонён',
+}
+
+function EventDetails({ event, applicationStatus, busy, error, onJoin }) {
   const headingRef = useRef(null)
   const participantsDialog = useRef(null)
   const [participantsOpen, setParticipantsOpen] = useState(false)
   const { members, participants } = event
   const isFull = event.capacity && members >= event.capacity
+  const pending = applicationStatus === 'pending'
+  const joinLabel = applicationLabels[applicationStatus] ?? (isFull ? 'Мест нет' : 'Присоединиться')
   const [day, month, year] = event.date.split('.')
   const date = new Date(Number(year), Number(month) - 1, Number(day)).toLocaleDateString('ru-RU', {
     day: 'numeric', month: 'long',
@@ -74,11 +82,12 @@ function EventDetails({ event, pending, onJoin }) {
             <img src={personsIcon} alt='' /><span>{members}{event.capacity ? `/${event.capacity}` : ''}</span>
           </button>
           <button className={`event-details__join${pending ? ' event-details__join--pending' : ''}`}
-            type='button' onClick={onJoin} disabled={pending || isFull}>
-            {pending ? 'На рассмотрении' : isFull ? 'Мест нет' : 'Присоединиться'}
+            type='button' onClick={onJoin} disabled={Boolean(busy || applicationStatus || isFull)}>
+            {busy ? 'Отправляем…' : joinLabel}
           </button>
         </div>
         {pending && <p className='event-details__notice' role='status'>Отклик на рассмотрении.</p>}
+        {error && <p className='event-details__notice' role='alert'>{error}</p>}
       </section>
       <dialog ref={participantsDialog} id='event-participants' className='participants-dialog' aria-label='Участники события'
         onClose={() => setParticipantsOpen(false)} onCancel={(event) => event.stopPropagation()}

@@ -53,7 +53,7 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public Page<EventFeedItemDto> getEventsFeed(
-            Short categoryId,
+            List<Short> categoryIds,
             String typeCode,
             OffsetDateTime dateFrom,
             OffsetDateTime dateTo,
@@ -69,9 +69,18 @@ public class EventService {
             return cb.conjunction();
         };
 
-        if (categoryId != null) {
-            spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("category").get("id"), categoryId));
+        // FR-01/BR-01: в ленте только ещё не начавшиеся события
+        spec = spec.and((root, query, cb) ->
+                cb.greaterThan(root.get("startsAt"), OffsetDateTime.now()));
+
+        // FR-04/BR-03: несколько категорий объединяются по «ИЛИ»
+        if (categoryIds != null && !categoryIds.isEmpty()) {
+            spec = spec.and((root, query, cb) -> {
+                var predicates = categoryIds.stream()
+                        .map(id -> cb.equal(root.get("category").get("id"), id))
+                        .toList();
+                return cb.or(predicates.toArray(new jakarta.persistence.criteria.Predicate[0]));
+            });
         }
         if (typeCode != null && !typeCode.isBlank()) {
             spec = spec.and((root, query, cb) ->

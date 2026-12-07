@@ -20,8 +20,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/events")
@@ -33,13 +35,23 @@ public class EventController {
     @GetMapping
     public Page<EventFeedItemDto> getFeed(
             @RequestParam(required = false) Short categoryId,
+            @RequestParam(required = false) List<Short> categoryIds,
             @RequestParam(required = false) String typeCode,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime dateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime dateTo,
             @RequestParam(required = false) String search,
-            @PageableDefault(size = 20, sort = "startsAt", direction = Sort.Direction.ASC) Pageable pageable
+            // FR-02/BR-06: по возрастанию даты, при равенстве — по дате создания
+            @PageableDefault(size = 20, sort = {"startsAt", "createdAt"}, direction = Sort.Direction.ASC) Pageable pageable
     ) {
-        return eventService.getEventsFeed(categoryId, typeCode, dateFrom, dateTo, search, pageable);
+        // FR-04/BR-03: несколько категорий объединяются по «ИЛИ»
+        List<Short> categories = new ArrayList<>();
+        if (categoryId != null) {
+            categories.add(categoryId);
+        }
+        if (categoryIds != null) {
+            categoryIds.stream().filter(Objects::nonNull).forEach(categories::add);
+        }
+        return eventService.getEventsFeed(categories, typeCode, dateFrom, dateTo, search, pageable);
     }
 
     @GetMapping("/{id}")
