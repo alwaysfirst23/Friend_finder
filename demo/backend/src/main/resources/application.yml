@@ -25,3 +25,10 @@ server:
     context-path: /api            # ??? ????????? ? /api
   error:
     include-stacktrace: never
+
+# JWT: HS256, секрет минимум 32 байта.
+# В проде обязательно переопределить через переменную окружения JWT_SECRET.
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-in-production-0123456789}
+    expiration-seconds: 86400      # 24 часа
