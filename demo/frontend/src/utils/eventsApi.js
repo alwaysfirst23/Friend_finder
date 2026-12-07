@@ -5,15 +5,16 @@ const formatDate = (isoString) => {
   return new Date(isoString).toLocaleDateString('ru-RU')
 }
 
-export async function fetchEvents({ categoryId, typeCode, dateFrom, dateTo, search, page = 0, size = 20 } = {}) {
+export async function fetchEvents({ categoryId, categoryIds = [], typeCode, dateFrom, dateTo, search, page = 0, size = 20, signal } = {}) {
   const params = new URLSearchParams({ page, size })
   if (categoryId) params.set('categoryId', categoryId)
+  for (const id of categoryIds) params.append('categoryIds', id)
   if (typeCode) params.set('typeCode', typeCode)
   if (dateFrom) params.set('dateFrom', dateFrom)
   if (dateTo) params.set('dateTo', dateTo)
   if (search) params.set('search', search)
 
-  const response = await fetch(`/api/events?${params.toString()}`)
+  const response = await fetch(`/api/events?${params.toString()}`, { signal })
   if (!response.ok) {
     throw new Error(`Ошибка загрузки мероприятий: ${response.status}`)
   }
@@ -23,6 +24,7 @@ export async function fetchEvents({ categoryId, typeCode, dateFrom, dateTo, sear
     items: (data.content || []).map((e) => ({
       id: e.id,
       topic: e.categoryName,
+      startsAt: e.startsAt,
       date: formatDate(e.startsAt),
       members: e.membersCount,
       author: e.authorNickname,
@@ -66,7 +68,8 @@ export async function fetchEventDetails(id, { userId = CURRENT_USER_ID, signal }
     capacity: event.maxParticipants,
     typeCode: event.typeCode,
     isFavorite: Boolean(event.isFavorite),
-    participants: event.participants || [],
+    applicationStatus: event.myApplicationStatus,
+    participants: (event.participants ?? []).map(({ userId, nickname }) => ({ id: userId, name: nickname })),
   }
 }
 
@@ -101,8 +104,8 @@ export async function applyToEvent(eventId, { userId = CURRENT_USER_ID, message 
   return response.json()
 }
 
-export async function fetchCategories() {
-  const response = await fetch('/api/events/categories')
+export async function fetchCategories({ signal } = {}) {
+  const response = await fetch('/api/events/categories', { signal })
   if (!response.ok) {
     throw new Error(`Ошибка загрузки категорий: ${response.status}`)
   }
