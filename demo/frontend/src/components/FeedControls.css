@@ -90,3 +90,11 @@
     background: #235c55;
     color: white;
 }
+
+@media (max-width: 520px) {
+    .feed-controls { padding: 12px; gap: 8px; }
+    .feed-controls .feed-tabs { padding: 5px; gap: 4px; }
+    .feed-controls .feed-tab { font-size: 13px; }
+    .feed-controls .round-button { width: 44px; height: 44px; }
+    .feed-controls .round-button img { width: 22px; }
+}

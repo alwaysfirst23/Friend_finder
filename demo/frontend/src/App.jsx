@@ -4,6 +4,7 @@ import EventCard from './components/EventCard'
 import FeedControls from './components/FeedControls'
 import Menu from './components/Menu'
 import Profile from './components/Profile'
+import CreateEventDialog from './components/CreateEventDialog'
 import mountains from './assets/images/mount.svg'
 import EventDetails from './components/EventDetails'
 import { applyToEvent, fetchEventDetails } from './utils/eventsApi'
@@ -11,10 +12,27 @@ import { fetchFilteredEvents } from './utils/eventFilters'
 import './App.css'
 
 const defaultFilters = { period: '', categoryIds: [] }
+const draftsKey = 'friend-finder.company-drafts'
+
+function readDrafts() {
+  const drafts = JSON.parse(localStorage.getItem(draftsKey) || '[]')
+  return Array.isArray(drafts) ? drafts : []
+}
 
 function App() {
   const [page, setPage] = useState('home')
   const isProfile = page === 'profile'
+  const [creating, setCreating] = useState(false)
+  const [drafts, setDrafts] = useState(() => {
+    try { return readDrafts() } catch { return [] }
+  })
+
+  function saveDraft(values) {
+    const next = [{ ...values, id: crypto.randomUUID() }, ...readDrafts()]
+    localStorage.setItem(draftsKey, JSON.stringify(next))
+    setDrafts(next)
+  }
+
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -115,9 +133,9 @@ function App() {
         </aside>
 
         <main className="content">
-          {isProfile ? <Profile /> : (
+          {isProfile ? <Profile drafts={drafts} onCreate={() => setCreating(true)} /> : (
             <>
-              <FeedControls filters={filters} onApplyFilters={applyFilters} />
+              <FeedControls filters={filters} onApplyFilters={applyFilters} onCreate={() => setCreating(true)} />
               <div className="events-list">
                 {loading && <p>Загрузка мероприятий...</p>}
                 {error && <p>Не удалось загрузить ленту: {error}</p>}
@@ -134,6 +152,7 @@ function App() {
           )}
         </main>
       </div>
+      {creating && <CreateEventDialog onClose={() => setCreating(false)} onSave={saveDraft} />}
       {selectedId !== null && (
         <dialog ref={dialogRef} className="event-dialog" aria-label="Подробности мероприятия"
           onCancel={(event) => {

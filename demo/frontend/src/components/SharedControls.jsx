@@ -19,9 +19,10 @@ export function SectionTabs({ tabs, activeTab, onChange }) {
     )
 }
 
-export function CreateEventButton() {
+export function CreateEventButton({ onClick }) {
     return (
-        <button type="button" className="round-button round-button--dark" aria-label="Создать событие">
+        <button type="button" className="round-button round-button--dark" aria-label="Создать событие"
+            aria-haspopup="dialog" onClick={onClick}>
             <img src={plusIcon} alt="" />
         </button>
     )

@@ -17,7 +17,7 @@ const periods = [
     { id: 'weekend', label: 'Выходные' },
 ]
 
-function FeedControls({ filters, onApplyFilters }) {
+function FeedControls({ filters, onApplyFilters, onCreate }) {
     // какая вкладка выбрана сейчас
     const [activeTab, setActiveTab] = useState('companies')
     const [filtersOpen, setFiltersOpen] = useState(false)
@@ -140,7 +140,7 @@ function FeedControls({ filters, onApplyFilters }) {
                 )}
             </div>
 
-            <CreateEventButton />
+            <CreateEventButton onClick={onCreate} />
         </div>
     )
 }
