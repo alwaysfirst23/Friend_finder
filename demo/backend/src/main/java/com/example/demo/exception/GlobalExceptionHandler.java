@@ -18,12 +18,35 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleDbError(DataIntegrityViolationException ex) {
-        Throwable root = ex.getMostSpecificCause();
-        String message = root != null && root.getMessage() != null
-                ? root.getMessage().split("\n")[0]
-                : "Нарушение ограничения целостности данных";
+        String message = humanReadableDbError(ex.getMostSpecificCause());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", message, "message", message));
+    }
+
+    /**
+     * Переводит ошибки БД на понятный пользователю текст:
+     * 23505 (дубликат уникального ключа) и 23503/23514 (нарушение ссылок/проверок).
+     */
+    private String humanReadableDbError(Throwable cause) {
+        SQLException sql = findSqlException(cause);
+        if (sql == null) {
+            return "Нарушение ограничения целостности данных";
+        }
+        String state = sql.getSQLState();
+        String detail = sql.getMessage() != null ? sql.getMessage() : "";
+        if ("23505".equals(state)) {
+            if (detail.contains("uq_applications_event_user")) {
+                return "Вы уже подали заявку на это мероприятие";
+            }
+            return "Такая запись уже существует";
+        }
+        if ("23503".equals(state)) {
+            return "Связанная запись не найдена";
+        }
+        if ("23514".equals(state)) {
+            return "Значение не проходит проверку ограничений";
+        }
+        return detail.split("\n")[0];
     }
 
     /**
