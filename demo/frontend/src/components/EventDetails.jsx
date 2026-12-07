@@ -9,9 +9,9 @@ import personsIcon from '../assets/icons/persons-icon.svg'
 import descriptionIcon from '../assets/icons/openlist-icon.svg'
 import './EventDetails.css'
 
-function EventDetails({ event, favorite, joined, onBack, onFavorite, onJoin }) {
+function EventDetails({ event, favorite, joined, busy, notice, onBack, onFavorite, onJoin }) {
   const headingRef = useRef(null)
-  const members = event.members + (joined ? 1 : 0)
+  const members = event.members
   const isFull = event.capacity && members >= event.capacity
   const [day, month, year] = event.date.split('.')
   const date = new Date(Number(year), Number(month) - 1, Number(day)).toLocaleDateString('ru-RU', {
@@ -48,7 +48,7 @@ function EventDetails({ event, favorite, joined, onBack, onFavorite, onJoin }) {
           </div>
           <button className={`event-details__favorite${favorite ? ' event-details__favorite--active' : ''}`}
             type='button' aria-label={favorite ? 'Убрать из избранного' : 'Добавить в избранное'}
-            aria-pressed={favorite} onClick={onFavorite}>
+            aria-pressed={favorite} disabled={busy} onClick={onFavorite}>
             <svg viewBox='0 0 32 32' aria-hidden='true'>
               <path d='M16 28 4 16C-5 6 9-2 16 7 23-2 37 6 28 16Z' />
             </svg>
@@ -73,13 +73,13 @@ function EventDetails({ event, favorite, joined, onBack, onFavorite, onJoin }) {
           <img src={personsIcon} alt='' /><span>{members}{event.capacity ? `/${event.capacity}` : ''}</span>
         </div>
         <button className='event-details__join' type='button' onClick={onJoin}
-          aria-pressed={joined} disabled={!joined && isFull}>
-          {joined ? 'Отменить участие' : isFull ? 'Мест нет' : 'Присоединиться'}
+          aria-pressed={joined} disabled={busy || joined || isFull}>
+          {joined ? 'Заявка отправлена' : isFull ? 'Мест нет' : 'Присоединиться'}
         </button>
       </div>
-      <p className='event-details__notice' role='status'>
-        {joined ? 'Вы присоединились. ' : ''}Демонстрационный режим: участие и избранное сохраняются до обновления страницы.
-      </p>
+      {notice && (
+        <p className='event-details__notice' role='status'>{notice}</p>
+      )}
     </section>
   )
 }

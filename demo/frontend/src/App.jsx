@@ -5,7 +5,7 @@ import FeedControls from './components/FeedControls'
 import Menu from './components/Menu'
 import mountains from './assets/images/mount.svg'
 import EventDetails from './components/EventDetails'
-import { fetchEvents, fetchEventDetails } from './utils/eventsApi'
+import { fetchEvents, fetchEventDetails, toggleFavorite, applyToEvent } from './utils/eventsApi'
 import './App.css'
 
 function App() {
@@ -24,9 +24,10 @@ function App() {
   const [selectedId, setSelectedId] = useState(null)
   const [detailsLoading, setDetailsLoading] = useState(false)
   const [detailsError, setDetailsError] = useState(null)
+  const [actionBusy, setActionBusy] = useState(false)
+  const [actionNotice, setActionNotice] = useState('')
   const detailsRequest = useRef(null)
-  const [favorites, setFavorites] = useState([])
-  const [joinedEvents, setJoinedEvents] = useState([])
+  const [appliedEvents, setAppliedEvents] = useState([])
 
   useEffect(() => () => detailsRequest.current?.abort(), [])
 
@@ -37,6 +38,7 @@ function App() {
     setSelectedId(id)
     setSelectedEvent(null)
     setDetailsError(null)
+    setActionNotice('')
     setDetailsLoading(true)
 
     try {
@@ -49,10 +51,32 @@ function App() {
     }
   }
 
-  function toggleEvent(setItems, id) {
-    setItems((items) => items.includes(id)
-      ? items.filter((item) => item !== id)
-      : [...items, id])
+  async function handleFavorite(id) {
+    setActionBusy(true)
+    setActionNotice('')
+    try {
+      const isFavorite = await toggleFavorite(id)
+      setSelectedEvent((prev) => (prev && prev.id === id ? { ...prev, isFavorite } : prev))
+    } catch (err) {
+      setActionNotice(err.message)
+    } finally {
+      setActionBusy(false)
+    }
+  }
+
+  async function handleJoin(id) {
+    if (appliedEvents.includes(id)) return
+    setActionBusy(true)
+    setActionNotice('')
+    try {
+      const application = await applyToEvent(id)
+      setAppliedEvents((prev) => [...prev, id])
+      setActionNotice(`Заявка отправлена (статус: ${application.status}).`)
+    } catch (err) {
+      setActionNotice(err.message)
+    } finally {
+      setActionBusy(false)
+    }
   }
 
   function closeEvent() {
@@ -62,6 +86,7 @@ function App() {
     setSelectedEvent(null)
     setDetailsLoading(false)
     setDetailsError(null)
+    setActionNotice('')
     requestAnimationFrame(() => document.getElementById(`event-${id}`)?.focus())
   }
 
@@ -92,11 +117,13 @@ function App() {
             <EventDetails
               key={selectedEvent.id}
               event={selectedEvent}
-              favorite={favorites.includes(selectedEvent.id)}
-              joined={joinedEvents.includes(selectedEvent.id)}
+              favorite={selectedEvent.isFavorite}
+              joined={appliedEvents.includes(selectedEvent.id)}
+              busy={actionBusy}
+              notice={actionNotice}
               onBack={closeEvent}
-              onFavorite={() => toggleEvent(setFavorites, selectedEvent.id)}
-              onJoin={() => toggleEvent(setJoinedEvents, selectedEvent.id)}
+              onFavorite={() => handleFavorite(selectedEvent.id)}
+              onJoin={() => handleJoin(selectedEvent.id)}
             />
             )
           ) : (
