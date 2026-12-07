@@ -45,7 +45,7 @@ function App() {
   const [detailsError, setDetailsError] = useState(null)
   const detailsRequest = useRef(null)
   const dialogRef = useRef(null)
-  const [joinedEvents, setJoinedEvents] = useState([])
+  const [pendingEvents, setPendingEvents] = useState([])
 
   useEffect(() => () => detailsRequest.current?.abort(), [])
 
@@ -75,10 +75,8 @@ function App() {
     }
   }
 
-  function toggleJoinedEvent(id) {
-    setJoinedEvents((items) => items.includes(id)
-      ? items.filter((item) => item !== id)
-      : [...items, id])
+  function applyToEvent(id) {
+    setPendingEvents((items) => items.includes(id) ? items : [...items, id])
   }
 
   function closeEvent() {
@@ -139,8 +137,8 @@ function App() {
               <EventDetails
                 key={selectedEvent.id}
                 event={selectedEvent}
-                joined={joinedEvents.includes(selectedEvent.id)}
-                onJoin={() => toggleJoinedEvent(selectedEvent.id)}
+                pending={pendingEvents.includes(selectedEvent.id)}
+                onJoin={() => applyToEvent(selectedEvent.id)}
               />
             )}
           </div>

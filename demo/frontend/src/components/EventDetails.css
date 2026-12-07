@@ -1,5 +1,5 @@
 .event-dialog {
-  width: min(35rem, calc(100% - 24px));
+  width: min(40rem, calc(100% - 24px));
   max-width: none;
   max-height: calc(100dvh - 24px);
   margin: auto;
@@ -18,7 +18,7 @@
 
 .event-dialog__body {
   position: relative;
-  padding: 16px;
+  padding: 20px;
   overflow-wrap: anywhere;
 }
 
@@ -39,8 +39,8 @@
 
 .event-details {
   display: grid;
-  gap: 10px;
-  font-size: 14px;
+  gap: 12px;
+  font-size: 15px;
 }
 
 .event-details button {
@@ -61,7 +61,7 @@
 }
 
 .event-details__intro {
-  padding: 8px 16px;
+  padding: 10px 18px;
 }
 
 .event-details__organizer,
@@ -84,8 +84,8 @@
 }
 
 .event-details__avatar {
-  width: 56px;
-  height: 56px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -152,7 +152,7 @@
 }
 
 .event-details__description {
-  padding: 10px 16px;
+  padding: 12px 18px;
 }
 
 .event-details__description h2 {
@@ -183,6 +183,22 @@
   font-weight: 600;
 }
 
+.event-details__participants {
+  border: 0;
+  cursor: pointer;
+}
+
+.event-details__participants:hover,
+.event-details__participants[aria-expanded='true'] {
+  background: #298f83;
+  color: white;
+}
+
+.event-details__participants:hover img,
+.event-details__participants[aria-expanded='true'] img {
+  filter: brightness(0) invert(1);
+}
+
 .event-details__join {
   padding-inline: 22px;
   border: none;
@@ -200,6 +216,11 @@
   cursor: not-allowed;
 }
 
+.event-details__join--pending:disabled {
+  background: #666;
+  opacity: 1;
+}
+
 .event-details__notice {
   font-size: 12px;
   line-height: 1.4;
@@ -211,7 +232,62 @@
   outline-offset: 2px;
 }
 
+.participants-dialog {
+  width: min(20rem, calc(100% - 24px));
+  margin: auto;
+  padding: 0;
+  border: 2px solid #888;
+  border-radius: 16px;
+  background: #ededed;
+  color: #333;
+}
+
+.participants-dialog::backdrop {
+  background: rgb(0 0 0 / 20%);
+}
+
+.participants-dialog__body {
+  position: relative;
+  padding: 16px 26px 16px 16px;
+}
+
+.participants-dialog__body p {
+  margin: 0;
+}
+
+.participants-dialog__list {
+  display: grid;
+  gap: 10px;
+  max-height: min(60dvh, 24rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.participants-dialog__list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.participants-dialog__list img {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 @media (max-width: 480px) {
+  .event-dialog__body {
+    padding: 16px;
+  }
+
   .event-details__chat {
     margin-left: 0;
   }

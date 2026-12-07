@@ -67,15 +67,26 @@
     box-shadow: inset 0 0 0 2px #2a8f82;
 }
 
+.feed-filter {
+    position: relative;
+}
+
 .feed-filters {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(22rem, calc(100vw - 130px));
+    max-height: min(28rem, max(8rem, calc(100dvh - 19.5rem)));
     display: grid;
     gap: 14px;
-    flex-shrink: 0;
-    max-height: 48dvh;
     overflow-y: auto;
-    padding: 16px 36px;
-    border-bottom: 4px solid #ededed;
-    background: #f7f7f7;
+    overscroll-behavior: contain;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
     font-size: 14px;
 }
 

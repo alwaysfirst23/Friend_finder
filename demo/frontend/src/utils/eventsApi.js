@@ -57,6 +57,7 @@ export async function fetchEventDetails(id, { signal } = {}) {
     }) : '',
     address: event.address,
     members: event.membersCount,
+    participants: (event.participants ?? []).map(({ userId, nickname }) => ({ id: userId, name: nickname })),
     capacity: event.maxParticipants,
     typeCode: event.typeCode,
   }
