@@ -1,0 +1,128 @@
+.auth-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 100vh;
+    padding: 1.5em;
+    background: #f3f6f5;
+}
+
+.auth-card {
+    width: min(26em, 100%);
+    padding: 2em 2.2em;
+    background: #ededed;
+    border-radius: 1.25em;
+    color: #235c55;
+}
+
+.auth-card__title {
+    margin: 0;
+    font-size: 1.9em;
+    text-align: center;
+}
+
+.auth-card__subtitle {
+    margin: .3em 0 1.2em;
+    text-align: center;
+    color: #4a7a74;
+    font-size: .95em;
+}
+
+.auth-card__tabs {
+    display: flex;
+    gap: .5em;
+    margin-bottom: 1.2em;
+}
+
+.auth-tab {
+    flex: 1;
+    height: 2.5em;
+    border: max(1px, .12em) solid #008f80;
+    border-radius: 1em;
+    background: white;
+    color: #008f80;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-tab.active {
+    background: #008f80;
+    color: white;
+}
+
+.auth-card__form {
+    display: flex;
+    flex-direction: column;
+    gap: .8em;
+}
+
+.auth-card__form label {
+    display: flex;
+    flex-direction: column;
+    gap: .3em;
+    font-weight: 600;
+    font-size: .9em;
+}
+
+.auth-card__form input,
+.auth-card__form select {
+    height: 2.6em;
+    padding: 0 .8em;
+    border: 1px solid #b8cbc9;
+    border-radius: .7em;
+    background: white;
+    font: inherit;
+    color: #235c55;
+}
+
+.auth-card__form input:focus,
+.auth-card__form select:focus {
+    outline: 2px solid #008f80;
+    outline-offset: 1px;
+}
+
+.auth-card__row {
+    display: flex;
+    gap: .8em;
+}
+
+.auth-card__row label {
+    flex: 1;
+}
+
+.auth-card__error {
+    margin: 0;
+    padding: .55em .8em;
+    border-radius: .7em;
+    background: #fdecea;
+    color: #b3261e;
+    font-size: .9em;
+}
+
+.auth-card__submit {
+    height: 2.8em;
+    margin-top: .4em;
+    border: none;
+    border-radius: 1em;
+    background: #008f80;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-card__submit:hover:not(:disabled) {
+    background: #00756a;
+}
+
+.auth-card__submit:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+@media (max-width: 700px) {
+    .auth-card { padding: 1.5em 1.2em; }
+    .auth-card__row { flex-direction: column; }
+}

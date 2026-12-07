@@ -1,4 +1,4 @@
-export const CURRENT_USER_ID = 2
+import { authHeaders, currentUserId } from './auth.js'
 
 const formatDate = (isoString) => {
   if (!isoString) return ''
@@ -38,7 +38,9 @@ export async function fetchEvents({ categoryId, categoryIds = [], typeCode, date
   }
 }
 
-export async function fetchEventDetails(id, { userId = CURRENT_USER_ID, signal } = {}) {
+export async function fetchEventDetails(id, { signal } = {}) {
+  // userId — чтобы сервер отдал isFavorite/myApplicationStatus текущего пользователя
+  const userId = currentUserId()
   const params = new URLSearchParams()
   if (userId != null) params.set('userId', userId)
   const query = params.toString() ? `?${params.toString()}` : ''
@@ -73,10 +75,11 @@ export async function fetchEventDetails(id, { userId = CURRENT_USER_ID, signal }
   }
 }
 
-export async function toggleFavorite(eventId, userId = CURRENT_USER_ID) {
+export async function toggleFavorite(eventId) {
+  const userId = currentUserId()
   const response = await fetch(
     `/api/events/${encodeURIComponent(eventId)}/favorite?userId=${encodeURIComponent(userId)}`,
-    { method: 'POST' },
+    { method: 'POST', headers: authHeaders() },
   )
   if (!response.ok) {
     throw new Error(`Не удалось обновить избранное: ${response.status}`)
@@ -85,11 +88,11 @@ export async function toggleFavorite(eventId, userId = CURRENT_USER_ID) {
   return Boolean(data.isFavorite)
 }
 
-export async function applyToEvent(eventId, { userId = CURRENT_USER_ID, message = 'Хочу присоединиться!', contact = '@sl382' } = {}) {
+export async function applyToEvent(eventId, { message = 'Хочу присоединиться!', contact = '@sl382' } = {}) {
   const response = await fetch('/api/apply', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ eventId, userId, message, contact }),
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify({ eventId, userId: currentUserId(), message, contact }),
   })
   if (!response.ok) {
     let errorMessage = `Не удалось отправить заявку: ${response.status}`
@@ -108,6 +111,21 @@ export async function fetchCategories({ signal } = {}) {
   const response = await fetch('/api/events/categories', { signal })
   if (!response.ok) {
     throw new Error(`Ошибка загрузки категорий: ${response.status}`)
+  }
+  return response.json()
+}
+
+/** Свой профиль: GET /users/me (требует Authorization). */
+export async function fetchOwnProfile({ signal } = {}) {
+  const response = await fetch('/api/users/me', {
+    headers: authHeaders(),
+    signal,
+  })
+  if (response.status === 401) {
+    throw new Error('Сессия истекла, войдите снова')
+  }
+  if (!response.ok) {
+    throw new Error(`Ошибка загрузки профиля: ${response.status}`)
   }
   return response.json()
 }

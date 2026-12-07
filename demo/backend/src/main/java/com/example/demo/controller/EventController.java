@@ -7,6 +7,7 @@ import com.example.demo.dto.CreateEventRequest;
 import com.example.demo.dto.EventDetailsDto;
 import com.example.demo.dto.EventFeedItemDto;
 import com.example.demo.dto.EventTypeDto;
+import com.example.demo.dto.UpdateEventRequest;
 import com.example.demo.entity.enums.ApplicationStatus;
 import com.example.demo.service.EventService;
 import jakarta.validation.Valid;
@@ -17,6 +18,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.OffsetDateTime;
@@ -66,6 +69,24 @@ public class EventController {
     @ResponseStatus(HttpStatus.CREATED)
     public EventFeedItemDto create(@Valid @RequestBody CreateEventRequest request) {
         return eventService.createEvent(request);
+    }
+
+    @PutMapping("/{id}")
+    public EventFeedItemDto update(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateEventRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return eventService.updateEvent(id, request, jwt);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        eventService.deleteEvent(id, jwt);
     }
 
     @GetMapping("/categories")

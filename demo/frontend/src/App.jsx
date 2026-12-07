@@ -5,30 +5,46 @@ import FeedControls from './components/FeedControls'
 import Menu from './components/Menu'
 import Profile from './components/Profile'
 import CreateEventDialog from './components/CreateEventDialog'
+import AuthScreen from './components/AuthScreen'
 import mountains from './assets/images/mount.svg'
 import EventDetails from './components/EventDetails'
 import { applyToEvent, fetchEventDetails } from './utils/eventsApi'
 import { fetchFilteredEvents } from './utils/eventFilters'
+import { getUser } from './utils/auth'
+import { logout } from './utils/authApi'
 import './App.css'
 
 const defaultFilters = { period: '', categoryIds: [] }
-const draftsKey = 'friend-finder.company-drafts'
 
-function readDrafts() {
+function readDrafts(draftsKey) {
   const drafts = JSON.parse(localStorage.getItem(draftsKey) || '[]')
   return Array.isArray(drafts) ? drafts : []
 }
 
 function App() {
+  // авторизация: без валидного токена показываем экран входа
+  const [user, setUser] = useState(() => getUser())
+  if (!user) return <AuthScreen onAuth={setUser} />
+
+  function handleLogout() {
+    logout()
+    setUser(null)
+  }
+
+  return <UserApp key={user.id} user={user} onLogout={handleLogout} />
+}
+
+function UserApp({ user, onLogout }) {
+  const draftsKey = `friend-finder.company-drafts.${user.id}`
   const [page, setPage] = useState('home')
   const isProfile = page === 'profile'
   const [creating, setCreating] = useState(false)
   const [drafts, setDrafts] = useState(() => {
-    try { return readDrafts() } catch { return [] }
+    try { return readDrafts(draftsKey) } catch { return [] }
   })
 
   function saveDraft(values) {
-    const next = [{ ...values, id: crypto.randomUUID() }, ...readDrafts()]
+    const next = [{ ...values, id: crypto.randomUUID() }, ...readDrafts(draftsKey)]
     localStorage.setItem(draftsKey, JSON.stringify(next))
     setDrafts(next)
   }
@@ -133,7 +149,9 @@ function App() {
         </aside>
 
         <main className="content">
-          {isProfile ? <Profile drafts={drafts} onCreate={() => setCreating(true)} /> : (
+          {isProfile ? (
+            <Profile user={user} onLogout={onLogout} drafts={drafts} onCreate={() => setCreating(true)} />
+          ) : (
             <>
               <FeedControls filters={filters} onApplyFilters={applyFilters} onCreate={() => setCreating(true)} />
               <div className="events-list">

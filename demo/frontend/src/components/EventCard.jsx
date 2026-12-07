@@ -1,6 +1,6 @@
 import './EventCard.css'
 import CardTopic from './CardTopic'
-import defaultAvatar from '../assets/images/avatar2.svg'
+import defaultAvatar from '../assets/images/avatar3.svg'
 
 function EventCard({ id, topic, date, members, author, text, avatar, onOpen }) {
   return (

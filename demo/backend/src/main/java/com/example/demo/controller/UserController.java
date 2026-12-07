@@ -11,18 +11,16 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
 public class UserController {
-
-    /**
-     * ВРЕМЕННО: идентификация по заголовку X-User-Id, его может подставить любой клиент.
-     * Заменить на проверку JWT до выкатки в прод.
-     */
-    private static final String USER_HEADER = "X-User-Id";
 
     private final UserService userService;
 
@@ -40,15 +38,23 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public OwnProfileDto getMe(@RequestHeader(USER_HEADER) Long userId) {
-        return userService.getOwnProfile(userId);
+    public OwnProfileDto getMe(@AuthenticationPrincipal Jwt jwt) {
+        return userService.getOwnProfile(userId(jwt));
     }
 
     @PatchMapping("/me")
     public OwnProfileDto updateMe(
-            @RequestHeader(USER_HEADER) Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody UpdateProfileRequest request
     ) {
-        return userService.updateOwnProfile(userId, request);
+        return userService.updateOwnProfile(userId(jwt), request);
+    }
+
+    /** id пользователя из subject валидного JWT (защита от null-принципиала). */
+    private static Long userId(Jwt jwt) {
+        if (jwt == null || jwt.getSubject() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Требуется авторизация");
+        }
+        return Long.valueOf(jwt.getSubject());
     }
 }

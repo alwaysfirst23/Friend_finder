@@ -126,6 +126,33 @@
     align-items: start;
 }
 
+.profile__error {
+    padding: .6em 1em;
+    border-radius: .7em;
+    background: #fdecea;
+    color: #b3261e;
+}
+
+.profile-actions {
+    margin-top: 1.2em;
+}
+
+.profile-logout {
+    height: 2.6em;
+    padding: 0 1.4em;
+    border: max(1px, .12em) solid #b3261e;
+    border-radius: 1em;
+    background: white;
+    color: #b3261e;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.profile-logout:hover {
+    background: #fdecea;
+}
+
 .profile-details dt {
     gap: .65em;
 }
