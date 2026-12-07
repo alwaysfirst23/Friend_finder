@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getTopicIcon } from '../utils/icons'
-import defaultAvatar from '../assets/images/avatar2.svg'
+import defaultAvatar from '../assets/images/avatar3.svg'
 import chatIcon from '../assets/icons/chat-icon-green.svg'
 import locationIcon from '../assets/icons/location-icon-black.svg'
 import calendarIcon from '../assets/icons/calendar-icon-green.svg'
