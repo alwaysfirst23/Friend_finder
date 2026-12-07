@@ -1,0 +1,189 @@
+.event-dialog.company-dialog {
+  width: min(680px, calc(100% - 24px));
+  border-radius: 18px;
+}
+
+.event-dialog.company-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.company-body {
+  padding: 15px 16px 16px;
+}
+
+.company-body header {
+  position: relative;
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.company-body h2 {
+  margin: 0;
+  color: #235c55;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.company-back {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  font: 23px Arial, sans-serif;
+  color: #444;
+  cursor: pointer;
+}
+
+.company-body form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.company-field {
+  position: relative;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.company-field :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 45px 0 16px;
+  background: white;
+  color: #444;
+  font: inherit;
+  appearance: none;
+}
+
+.company-field textarea, .company-field input[name="capacity"], .company-field input[name="address"] {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.company-field textarea {
+  height: 66px;
+  padding-block: 9px;
+  resize: vertical;
+  min-height: 66px;
+}
+
+.company-icon, .company-hint {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.company-icon {
+  right: 16px;
+  width: 18px;
+  height: 18px;
+  mask: center / contain no-repeat;
+  background: #008e80;
+}
+
+.company-hint {
+  left: 16px;
+  right: 44px;
+  background: white;
+  line-height: 30px;
+}
+
+.company-field input:focus + .company-hint {
+  display: none;
+}
+
+.company-field :is(select, input[type="time"], input[type="date"]) {
+  cursor: pointer;
+}
+
+.company-field input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 10px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.company-body :focus-visible {
+  outline: 2px solid #248679;
+  outline-offset: 1px;
+}
+
+.company-field [aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px #af3434;
+}
+
+.company-error {
+  margin: 4px 12px 0;
+  color: #982626;
+  font-size: 13px;
+}
+
+.company-done {
+  display: block;
+  margin: 0 auto;
+  padding: 5px 21px;
+  border: 0;
+  border-radius: 11px;
+  background: #235c55;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.company-done:hover { background: #28786e; }
+
+.company-success {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(14px, 4vh, 28px);
+  padding: 48px 20px;
+  text-align: center;
+  color: #235c55;
+}
+
+.company-success .event-dialog__close {
+  top: 8px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  font-size: 30px;
+  background: transparent;
+}
+
+.company-success img {
+  width: min(120px, 45vw, 34dvh);
+  min-height: 0;
+  object-fit: contain;
+}
+
+.company-success h2 {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 600;
+}
+
+@media (max-width: 500px) {
+  .company-body { padding: 16px 10px; }
+  .company-body header { margin-bottom: 20px; }
+  .company-field :is(input, select) { height: 44px; }
+  .company-field textarea { height: 90px; }
+  .company-done { min-height: 40px; }
+}

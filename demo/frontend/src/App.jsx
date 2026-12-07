@@ -4,6 +4,7 @@ import EventCard from './components/EventCard'
 import FeedControls from './components/FeedControls'
 import Menu from './components/Menu'
 import Profile from './components/Profile'
+import CreateEventDialog from './components/CreateEventDialog'
 import AuthScreen from './components/AuthScreen'
 import mountains from './assets/images/mount.svg'
 import EventDetails from './components/EventDetails'
@@ -15,18 +16,45 @@ import './App.css'
 
 const defaultFilters = { period: '', categoryIds: [] }
 
+function readDrafts(draftsKey) {
+  const drafts = JSON.parse(localStorage.getItem(draftsKey) || '[]')
+  return Array.isArray(drafts) ? drafts : []
+}
+
 function App() {
   // авторизация: без валидного токена показываем экран входа
   const [user, setUser] = useState(() => getUser())
+  if (!user) return <AuthScreen onAuth={setUser} />
+
+  function handleLogout() {
+    logout()
+    setUser(null)
+  }
+
+  return <UserApp key={user.id} user={user} onLogout={handleLogout} />
+}
+
+function UserApp({ user, onLogout }) {
+  const draftsKey = `friend-finder.company-drafts.${user.id}`
   const [page, setPage] = useState('home')
   const isProfile = page === 'profile'
+  const [creating, setCreating] = useState(false)
+  const [drafts, setDrafts] = useState(() => {
+    try { return readDrafts(draftsKey) } catch { return [] }
+  })
+
+  function saveDraft(values) {
+    const next = [{ ...values, id: crypto.randomUUID() }, ...readDrafts(draftsKey)]
+    localStorage.setItem(draftsKey, JSON.stringify(next))
+    setDrafts(next)
+  }
+
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [filters, setFilters] = useState(defaultFilters)
 
   useEffect(() => {
-    if (!user) return
     const controller = new AbortController()
     fetchFilteredEvents(filters, { signal: controller.signal })
       .then((items) => {
@@ -39,7 +67,7 @@ function App() {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [filters, user])
+  }, [filters])
 
   function applyFilters(nextFilters) {
     setEvents([])
@@ -100,16 +128,6 @@ function App() {
     setPage(nextPage)
   }
 
-  function handleLogout() {
-    logout()
-    setUser(null)
-    setPage('home')
-    setEvents([])
-    setError(null)
-    setLoading(true)
-    setFilters(defaultFilters)
-  }
-
   function closeEvent() {
     const id = selectedId
     detailsRequest.current?.abort()
@@ -118,10 +136,6 @@ function App() {
     setDetailsLoading(false)
     setDetailsError(null)
     requestAnimationFrame(() => document.getElementById(`event-${id}`)?.focus())
-  }
-
-  if (!user) {
-    return <AuthScreen onAuth={setUser} />
   }
 
   return (
@@ -135,9 +149,11 @@ function App() {
         </aside>
 
         <main className="content">
-          {isProfile ? <Profile user={user} onLogout={handleLogout} /> : (
+          {isProfile ? (
+            <Profile user={user} onLogout={onLogout} drafts={drafts} onCreate={() => setCreating(true)} />
+          ) : (
             <>
-              <FeedControls filters={filters} onApplyFilters={applyFilters} />
+              <FeedControls filters={filters} onApplyFilters={applyFilters} onCreate={() => setCreating(true)} />
               <div className="events-list">
                 {loading && <p>Загрузка мероприятий...</p>}
                 {error && <p>Не удалось загрузить ленту: {error}</p>}
@@ -154,6 +170,7 @@ function App() {
           )}
         </main>
       </div>
+      {creating && <CreateEventDialog onClose={() => setCreating(false)} onSave={saveDraft} />}
       {selectedId !== null && (
         <dialog ref={dialogRef} className="event-dialog" aria-label="Подробности мероприятия"
           onCancel={(event) => {

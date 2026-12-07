@@ -31,7 +31,7 @@ function formatDate(value) {
     return new Date(value).toLocaleDateString('ru-RU')
 }
 
-export default function Profile({ user, onLogout }) {
+export default function Profile({ user, onLogout, drafts, onCreate }) {
     const [tab, setTab] = useState('about')
     const [profile, setProfile] = useState(null)
     const [error, setError] = useState(null)
@@ -94,6 +94,18 @@ export default function Profile({ user, onLogout }) {
                                         </div>
                                     ))}
                                 </dl>
+                            ) : tab === 'companies' && drafts.length > 0 ? (
+                                <div className="profile-placeholder profile-drafts">
+                                    <strong>Черновики в этом браузере</strong>
+                                    {drafts.map(draft => (
+                                        <article key={draft.id}>
+                                            <strong>{draft.topic}</strong> · {draft.date.split('-').reverse().join('.')} в {draft.time} · до {draft.capacity} чел.
+                                            {draft.title && <p><strong>{draft.title}</strong></p>}
+                                            <p>{draft.description}</p>
+                                            {draft.address && <p>Место проведения: {draft.address}</p>}
+                                        </article>
+                                    ))}
+                                </div>
                             ) : (
                                 <p className="profile-placeholder">
                                     {tab === 'companies' ? 'Список компаний' : 'Список мероприятий'} пока недоступен.
@@ -109,7 +121,7 @@ export default function Profile({ user, onLogout }) {
                     </>
                 )}
             </div>
-            <CreateEventButton />
+            <CreateEventButton onClick={onCreate} />
         </section>
     )
 }

@@ -161,6 +161,18 @@
     margin: 0;
 }
 
+.profile-drafts article {
+    margin-top: .7em;
+    padding-top: .7em;
+    border-top: 1px solid #ededed;
+    overflow-wrap: anywhere;
+}
+
+.profile-drafts p {
+    margin: .25em 0;
+    white-space: pre-wrap;
+}
+
 .profile > .round-button {
     position: absolute;
     right: 3.4em;
