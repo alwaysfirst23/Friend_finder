@@ -183,6 +183,10 @@ public class EventService {
 
         checkCanModify(event, currentUser);
 
+        // Триггер trg_events_before_delete сверяется с app_current_user_id():
+        // без этой настройки он блокировал бы удаление даже для автора.
+        eventRepository.setCurrentUser(String.valueOf(currentUser.userId()));
+
         eventRepository.delete(event);
     }
 
