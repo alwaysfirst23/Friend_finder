@@ -19,6 +19,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
@@ -61,16 +62,55 @@ class EventFeedFilterTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray());
 
-        ArgumentCaptor<Short> category = ArgumentCaptor.forClass(Short.class);
-        ArgumentCaptor<OffsetDateTime> from = ArgumentCaptor.forClass(OffsetDateTime.class);
-        ArgumentCaptor<OffsetDateTime> to = ArgumentCaptor.forClass(OffsetDateTime.class);
+        verify(eventService).getEventsFeed(
+                argThat(cats -> cats.equals(List.of((short) 5))),
+                isNull(),
+                argThat(d -> d.equals(OffsetDateTime.parse("2026-12-01T00:00:00Z"))),
+                argThat(d -> d.equals(OffsetDateTime.parse("2026-12-31T23:59:59Z"))),
+                isNull(), any(Pageable.class));
+    }
+
+    @Test
+    void multipleCategoriesAreMergedForOrFilter() throws Exception {
+        when(eventService.getEventsFeed(any(), any(), any(), any(), any(), any(Pageable.class)))
+                .thenReturn(emptyPage());
+
+        // FR-04/BR-03: categoryId + повторяющиеся categoryIds объединяются в один список
+        mockMvc.perform(get("/events")
+                        .param("categoryId", "1")
+                        .param("categoryIds", "5")
+                        .param("categoryIds", "6"))
+                .andExpect(status().isOk());
 
         verify(eventService).getEventsFeed(
-                category.capture(), isNull(), from.capture(), to.capture(), isNull(), any(Pageable.class));
+                argThat(cats -> cats.equals(List.of((short) 1, (short) 5, (short) 6))),
+                isNull(), isNull(), isNull(), isNull(), any(Pageable.class));
+    }
 
-        assertThat(category.getValue()).isEqualTo((short) 5);
-        assertThat(from.getValue()).isEqualTo(OffsetDateTime.parse("2026-12-01T00:00:00Z"));
-        assertThat(to.getValue()).isEqualTo(OffsetDateTime.parse("2026-12-31T23:59:59Z"));
+    @Test
+    void noCategoriesMeansEmptyListNotNull() throws Exception {
+        when(eventService.getEventsFeed(any(), any(), any(), any(), any(), any(Pageable.class)))
+                .thenReturn(emptyPage());
+
+        mockMvc.perform(get("/events")).andExpect(status().isOk());
+
+        verify(eventService).getEventsFeed(
+                eq(List.of()), isNull(), isNull(), isNull(), isNull(), any(Pageable.class));
+    }
+
+    @Test
+    void defaultSortIncludesCreatedAtTieBreaker() throws Exception {
+        when(eventService.getEventsFeed(any(), any(), any(), any(), any(), any(Pageable.class)))
+                .thenReturn(emptyPage());
+
+        mockMvc.perform(get("/events")).andExpect(status().isOk());
+
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(eventService).getEventsFeed(any(), any(), any(), any(), any(), pageable.capture());
+
+        // FR-02/BR-06: сначала startsAt, при равенстве — createdAt
+        assertThat(pageable.getValue().getSort().stream().map(s -> s.getProperty()).toList())
+                .containsExactly("startsAt", "createdAt");
     }
 
     @Test
@@ -79,7 +119,7 @@ class EventFeedFilterTest {
                 1L, "Прогулка", "Описание", (short) 1, "Природа",
                 "walk", "Прогулка", OffsetDateTime.now().plusDays(1),
                 "ул. Ленина, 1", null, "any", 2L, "author", 3);
-        when(eventService.getEventsFeed(isNull(), isNull(), isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(eventService.getEventsFeed(any(), any(), any(), any(), any(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(event), PageRequest.of(0, 20), 1));
 
         mockMvc.perform(get("/events"))
